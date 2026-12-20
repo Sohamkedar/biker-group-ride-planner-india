@@ -1,0 +1,340 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Analytics Dashboard — Control Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Darker, dense dashboard theme for staff control panel */
+    body {
+        background-color: #f1f5f9;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
+        border-radius: 12px;
+    }
+
+    .stat-card {
+        background-color: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 1.25rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .stat-card .stat-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        font-family: 'Outfit', sans-serif;
+        line-height: 1.1;
+    }
+
+    .table-dense {
+        font-size: 0.875rem;
+    }
+
+    .table-dense th {
+        background-color: #f8fafc;
+        color: #334155;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-3">
+    <!-- Staff Dashboard Header -->
+    <div class="dashboard-header p-4 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge bg-danger text-white px-2 py-1 font-monospace">STAFF ACCESS ONLY</span>
+                <span class="badge bg-warning text-dark px-2 py-1 fw-bold"><i class="bi bi-shield-lock"></i> Authorized Administrator</span>
+            </div>
+            <h2 class="h3 brand-font text-white mb-1"><i class="bi bi-speedometer2 me-2"></i> Staff Control Panel & Platform Analytics</h2>
+            <p class="text-light opacity-75 small mb-0">Real-time overview of biker registrations, group activity, ride schedules, and RSVP counts.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'dashboard_chart_data' %}" target="_blank" class="btn btn-outline-light btn-sm"><i class="bi bi-code-slash me-1"></i> View JSON API</a>
+            <a href="/admin/" target="_blank" class="btn btn-warning text-dark fw-bold btn-sm"><i class="bi bi-gear-fill me-1"></i> Django Admin Panel</a>
+        </div>
+    </div>
+
+    <!-- Metric Counter Cards (Denser layout) -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-primary">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase">Total Registered Users</span>
+                        <div class="stat-number text-primary mt-1">{{ total_users }}</div>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3 fs-3">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+                <div class="mt-2 text-muted small"><i class="bi bi-arrow-up-right text-success me-1"></i> Platform Bikers</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-warning">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase">Total Biker Groups</span>
+                        <div class="stat-number text-warning mt-1">{{ total_groups }}</div>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3 fs-3">
+                        <i class="bi bi-shield-shaded"></i>
+                    </div>
+                </div>
+                <div class="mt-2 text-muted small"><i class="bi bi-check-circle text-warning me-1"></i> Active Communities</div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-danger">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase">Total Rides Created</span>
+                        <div class="stat-number text-danger mt-1">{{ total_rides }}</div>
+                    </div>
+                    <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-3 fs-3">
+                        <i class="bi bi-flag-fill"></i>
+                    </div>
+                </div>
+                <div class="mt-2 text-muted small">
+                    <span class="badge bg-primary me-1">{{ rides_upcoming }} Upcoming</span>
+                    <span class="badge bg-success me-1">{{ rides_completed }} Done</span>
+                    <span class="badge bg-danger">{{ rides_cancelled }} Cancelled</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="stat-card border-start border-4 border-success">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted small fw-bold text-uppercase">Total Ride RSVPs</span>
+                        <div class="stat-number text-success mt-1">{{ total_rsvps }}</div>
+                    </div>
+                    <div class="bg-success bg-opacity-10 text-success p-3 rounded-3 fs-3">
+                        <i class="bi bi-check2-square"></i>
+                    </div>
+                </div>
+                <div class="mt-2 text-muted small"><i class="bi bi-activity text-success me-1"></i> Responses Recorded</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Visualizations Section -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white">
+                <h5 class="fw-bold brand-font mb-3"><i class="bi bi-graph-up-arrow me-2 text-primary"></i> Monthly Platform Activity & Creation Growth</h5>
+                <div style="height: 280px; position: relative;">
+                    <canvas id="monthlyActivityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 p-4 bg-white h-100">
+                <h5 class="fw-bold brand-font mb-3"><i class="bi bi-pie-chart-fill me-2 text-danger"></i> Ride Status Breakdown</h5>
+                <div style="height: 240px; position: relative;" class="d-flex justify-content-center align-items-center">
+                    <canvas id="rideStatusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table 1: Rides Analytics Table (Annotated RSVP Counts per status) -->
+    <div class="card border-0 shadow-sm rounded-3 mb-4 bg-white">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold brand-font mb-0 text-dark"><i class="bi bi-table me-2 text-danger"></i> All Rides Analytics & Annotated RSVP Summary</h5>
+            <span class="badge bg-light text-dark border">Annotated via Django Count()</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle table-dense mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">ID</th>
+                        <th>Ride Title</th>
+                        <th>Group</th>
+                        <th>Creator</th>
+                        <th>Date & Time</th>
+                        <th>Status</th>
+                        <th>Max Limit</th>
+                        <th class="text-center bg-success bg-opacity-10 text-success">Going Count</th>
+                        <th class="text-center bg-warning bg-opacity-10 text-dark">Maybe Count</th>
+                        <th class="text-center bg-secondary bg-opacity-10 text-secondary">Not Going</th>
+                        <th class="text-center pe-3">Total RSVPs</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ride in rides_table %}
+                        <tr>
+                            <td class="ps-3 fw-bold text-muted">#{{ ride.id }}</td>
+                            <td>
+                                <a href="{% url 'ride_detail' ride.id %}" class="fw-bold text-dark text-decoration-none">
+                                    {{ ride.title }}
+                                </a>
+                                <div class="text-muted small" style="font-size: 0.75rem;"><i class="bi bi-geo-alt me-1"></i> {{ ride.start_location }} to {{ ride.end_location }}</div>
+                            </td>
+                            <td><span class="badge bg-light text-dark border">{{ ride.group.name }}</span></td>
+                            <td>{{ ride.created_by.first_name|default:ride.created_by.username }}</td>
+                            <td class="text-nowrap">{{ ride.start_datetime|date:"d M Y, h:i A" }}</td>
+                            <td>
+                                <span class="badge {% if ride.status == 'upcoming' %}badge-status-upcoming{% elif ride.status == 'completed' %}badge-status-completed{% else %}badge-status-cancelled{% endif %}">
+                                    {{ ride.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{% if ride.max_riders > 0 %}{{ ride.max_riders }}{% else %}<span class="text-muted">Unlimited</span>{% endif %}</td>
+                            <td class="text-center fw-bold text-success bg-success bg-opacity-10">{{ ride.count_going }}</td>
+                            <td class="text-center fw-bold text-dark bg-warning bg-opacity-10">{{ ride.count_maybe }}</td>
+                            <td class="text-center fw-semibold text-secondary bg-secondary bg-opacity-10">{{ ride.count_not_going }}</td>
+                            <td class="text-center pe-3 fw-bold">{{ ride.count_total }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center py-4 text-muted">No rides recorded in the database yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Table 2: User Activity Summary Table -->
+    <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
+        <div class="card-header bg-white py-3 border-bottom">
+            <h5 class="fw-bold brand-font mb-0 text-dark"><i class="bi bi-person-lines-fill me-2 text-primary"></i> Rider Activity & Engagement Log</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle table-dense mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-3">User</th>
+                        <th>Email</th>
+                        <th>Motorcycle & City</th>
+                        <th>Date Joined</th>
+                        <th class="text-center">Rides Created</th>
+                        <th class="text-center">Groups Joined</th>
+                        <th class="text-center pe-3">RSVPs Submitted</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user_obj in users_activity %}
+                        <tr>
+                            <td class="ps-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if user_obj.profile.profile_pic %}
+                                        <img src="{{ user_obj.profile.profile_pic.url }}" alt="avatar" class="rounded-circle" width="28" height="28" style="object-fit: cover;">
+                                    {% else %}
+                                        <div class="avatar-circle" style="width: 28px; height: 28px; font-size: 0.75rem;">
+                                            {{ user_obj.first_name|default:user_obj.username|slice:":1"|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <a href="{% url 'rider_profile' user_obj.username %}" class="fw-bold text-dark text-decoration-none">
+                                            {{ user_obj.first_name }} {{ user_obj.last_name }}
+                                        </a>
+                                        <small class="text-muted d-block" style="font-size:0.75rem;">@{{ user_obj.username }}</small>
+                                    </div>
+                                    {% if user_obj.is_staff %}<span class="badge bg-danger ms-1" style="font-size: 0.65rem;">STAFF</span>{% endif %}
+                                </div>
+                            </td>
+                            <td>{{ user_obj.email|default:"N/A" }}</td>
+                            <td>
+                                {{ user_obj.profile.bike_model|default:"No bike listed" }}
+                                <div class="text-muted small" style="font-size:0.75rem;"><i class="bi bi-geo-alt me-1"></i> {{ user_obj.profile.city|default:"India" }}</div>
+                            </td>
+                            <td class="text-nowrap">{{ user_obj.date_joined|date:"d M Y" }}</td>
+                            <td class="text-center fw-bold text-primary">{{ user_obj.created_rides_count }}</td>
+                            <td class="text-center fw-bold text-warning">{{ user_obj.groups_joined_count }}</td>
+                            <td class="text-center pe-3 fw-bold text-success">{{ user_obj.rsvps_count }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">No users registered yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Fetch JSON Chart data from dashboard endpoint
+        fetch("{% url 'dashboard_chart_data' %}")
+            .then(res => res.json())
+            .then(data => {
+                // Chart 1: Doughnut chart for Ride Status
+                const ctxStatus = document.getElementById('rideStatusChart').getContext('2d');
+                new Chart(ctxStatus, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.status_labels,
+                        datasets: [{
+                            data: data.status_data,
+                            backgroundColor: ['#3b82f6', '#22c55e', '#ef4444'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' }
+                        }
+                    }
+                });
+
+                // Chart 2: Monthly Trends Bar Chart
+                const ctxActivity = document.getElementById('monthlyActivityChart').getContext('2d');
+                new Chart(ctxActivity, {
+                    type: 'bar',
+                    data: {
+                        labels: data.months_labels,
+                        datasets: [
+                            {
+                                label: 'Rides Created',
+                                data: data.monthly_rides,
+                                backgroundColor: '#ea580c',
+                                borderRadius: 6
+                            },
+                            {
+                                label: 'Rider Signups',
+                                data: data.monthly_users,
+                                backgroundColor: '#3b82f6',
+                                borderRadius: 6
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0 } }
+                        },
+                        plugins: {
+                            legend: { position: 'top' }
+                        }
+                    }
+                });
+            })
+            .catch(err => console.error("Error loading staff dashboard charts:", err));
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+databases:
+  - name: biker-ride-planner-db
+    plan: free
+    databaseName: biker_ride_planner
+    user: biker_ride_planner
+
+services:
+  - type: web
+    name: biker-group-ride-planner-india
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: bash build.sh
+    startCommand: gunicorn biker_ride_planner.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.11
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: biker-ride-planner-db
+          property: connectionString

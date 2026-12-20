@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Biker Groups & Clubs — Biker Group Ride Planner India{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header & Search Bar -->
+    <div class="card-custom p-4 p-md-5 mb-4 border-0 bg-white shadow-sm">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-7">
+                <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2 fw-semibold">Rider Communities</span>
+                <h1 class="h2 brand-font mb-2">Biker Groups in India 🏍️</h1>
+                <p class="text-muted mb-0">Join a riding group in your area, meet fellow motorcycle lovers, and participate in weekend highway rides!</p>
+            </div>
+            <div class="col-md-5 text-md-end">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'group_create' %}" class="btn btn-biker-primary btn-lg">
+                        <i class="bi bi-plus-circle me-1"></i> Start a New Group
+                    </a>
+                {% else %}
+                    <a href="{% url 'signup' %}" class="btn btn-biker-primary btn-lg">
+                        <i class="bi bi-person-plus me-1"></i> Join to Create Group
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <form method="get" action="{% url 'group_list' %}" class="mt-4">
+            <div class="input-group input-group-lg shadow-sm rounded-3 overflow-hidden">
+                <span class="input-group-text bg-white border-end-0 ps-3"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" name="q" class="form-control border-start-0 ps-0" placeholder="Search by group name or city (e.g. Pune, Sahyadri, Cruisers)..." value="{{ search_query }}">
+                <button type="submit" class="btn btn-biker-primary px-4">Search Groups</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Groups Grid -->
+    {% if groups %}
+        <div class="row g-4">
+            {% for group in groups %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card-custom h-100 p-4 d-flex flex-column justify-content-between bg-white">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                {% if group.cover_image %}
+                                    <img src="{{ group.cover_image.url }}" alt="{{ group.name }}" class="rounded-3 shadow-sm" width="64" height="64" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="brand-icon rounded-3 fs-3" style="width: 64px; height: 64px;">
+                                        <i class="bi bi-speedometer2"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h5 class="fw-bold mb-1">
+                                        <a href="{% url 'group_detail' group.id %}" class="text-decoration-none text-dark">
+                                            {{ group.name }}
+                                        </a>
+                                    </h5>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="bi bi-people-fill text-primary me-1"></i> {{ group.member_count }} Members
+                                    </span>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-3">
+                                {{ group.description|truncatewords:20 }}
+                            </p>
+                        </div>
+                        <div class="pt-3 border-top d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="bi bi-person me-1"></i> Admin: {{ group.created_by.first_name|default:group.created_by.username }}
+                            </small>
+                            <a href="{% url 'group_detail' group.id %}" class="btn btn-biker-outline btn-sm px-3">
+                                View Group <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card-custom p-5 text-center bg-white">
+            <i class="bi bi-search display-3 text-muted mb-3"></i>
+            <h4 class="fw-bold">No Groups Found</h4>
+            <p class="text-muted">We couldn't find any biker group matching "{{ search_query }}". Try another search or start your own group!</p>
+            <a href="{% url 'group_list' %}" class="btn btn-outline-secondary me-2">Clear Search</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'group_create' %}" class="btn btn-biker-primary">Create a Group</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

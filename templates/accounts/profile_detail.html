@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.first_name|default:profile_user.username }}'s Profile — Biker Group Ride Planner{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Profile Sidebar -->
+        <div class="col-lg-4">
+            <div class="card-custom p-4 text-center bg-white">
+                <div class="mb-3">
+                    {% if profile.profile_pic %}
+                        <img src="{{ profile.profile_pic.url }}" alt="{{ profile_user.username }}" class="rounded-circle shadow-sm border border-3 border-warning" width="120" height="120" style="object-fit: cover;">
+                    {% else %}
+                        <div class="avatar-circle mx-auto shadow-sm" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                            {{ profile_user.first_name|default:profile_user.username|slice:":1"|upper }}
+                        </div>
+                    {% endif %}
+                </div>
+                <h3 class="fw-bold brand-font mb-1">{{ profile_user.first_name }} {{ profile_user.last_name }}</h3>
+                <p class="text-muted mb-2">@{{ profile_user.username }}</p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+                    <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ profile.city|default:"India" }}</span>
+                    <span class="badge bg-light text-dark border"><i class="bi bi-calendar-check me-1 text-primary"></i> Joined {{ profile.date_joined_platform|date:"M Y" }}</span>
+                </div>
+
+                <div class="bg-light p-3 rounded-3 text-start border mb-3">
+                    <div class="small text-muted mb-1"><i class="bi bi-speedometer2 text-danger me-2"></i> <strong>Motorcycle:</strong> {{ profile.bike_model|default:"Not specified" }}</div>
+                    {% if is_own_profile or user.is_staff %}
+                    <div class="small text-muted mb-1"><i class="bi bi-telephone text-success me-2"></i> <strong>Phone:</strong> {{ profile.phone_number|default:"Not specified" }}</div>
+                    <div class="small text-muted"><i class="bi bi-envelope text-primary me-2"></i> <strong>Email:</strong> {{ profile_user.email }}</div>
+                    {% endif %}
+                </div>
+
+                {% if is_own_profile %}
+                    <a href="{% url 'profile_edit' %}" class="btn btn-biker-outline w-100"><i class="bi bi-pencil-square me-1"></i> Edit Profile</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Rider Activity Main Column -->
+        <div class="col-lg-8">
+            <!-- Joined Groups -->
+            <div class="card-custom p-4 mb-4 bg-white">
+                <h4 class="fw-bold brand-font mb-3"><i class="bi bi-people me-2 text-warning"></i> Joined Biker Groups ({{ joined_memberships.count }})</h4>
+                {% if joined_memberships %}
+                    <div class="row g-3">
+                        {% for membership in joined_memberships %}
+                            <div class="col-md-6">
+                                <div class="p-3 rounded-3 border bg-light d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">
+                                            <a href="{% url 'group_detail' membership.group.id %}" class="text-decoration-none text-dark">
+                                                {{ membership.group.name }}
+                                            </a>
+                                        </h6>
+                                        <small class="text-muted"><i class="bi bi-shield me-1"></i> Role: {{ membership.get_role_display }}</small>
+                                    </div>
+                                    <a href="{% url 'group_detail' membership.group.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-chevron-right"></i></a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">Has not joined any biker groups yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Recent RSVPs -->
+            <div class="card-custom p-4 mb-4 bg-white">
+                <h4 class="fw-bold brand-font mb-3"><i class="bi bi-calendar-check me-2 text-success"></i> Recent Ride RSVPs</h4>
+                {% if user_rsvps %}
+                    <div class="list-group list-group-flush">
+                        {% for rsvp in user_rsvps %}
+                            <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="fw-bold mb-1">
+                                        <a href="{% url 'ride_detail' rsvp.ride.id %}" class="text-decoration-none text-dark">
+                                            {{ rsvp.ride.title }}
+                                        </a>
+                                    </h6>
+                                    <small class="text-muted">
+                                        <i class="bi bi-people me-1"></i> {{ rsvp.ride.group.name }} &bull; {{ rsvp.ride.start_datetime|date:"D, d M Y" }}
+                                    </small>
+                                </div>
+                                <span class="badge {% if rsvp.status == 'going' %}bg-success{% elif rsvp.status == 'maybe' %}bg-warning text-dark{% else %}bg-secondary{% endif %} px-3 py-2">
+                                    {{ rsvp.get_status_display }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No ride RSVPs submitted yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Created Rides -->
+            {% if created_rides %}
+            <div class="card-custom p-4 bg-white">
+                <h4 class="fw-bold brand-font mb-3"><i class="bi bi-flag me-2 text-danger"></i> Rides Organized</h4>
+                <div class="list-group list-group-flush">
+                    {% for ride in created_rides %}
+                        <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    <a href="{% url 'ride_detail' ride.id %}" class="text-decoration-none text-dark">
+                                        {{ ride.title }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted"><i class="bi bi-geo-alt me-1"></i> {{ ride.start_location }} to {{ ride.end_location }}</small>
+                            </div>
+                            <a href="{% url 'ride_detail' ride.id %}" class="btn btn-sm btn-biker-outline">View Details</a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

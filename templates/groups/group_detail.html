@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ group.name }} — Biker Group Ride Planner India{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Group Header Banner -->
+    <div class="card-custom border-0 p-4 p-md-5 mb-4 bg-white shadow-sm">
+        <div class="row align-items-center gy-4">
+            <div class="col-md-8 d-flex align-items-start gap-4">
+                {% if group.cover_image %}
+                    <img src="{{ group.cover_image.url }}" alt="{{ group.name }}" class="rounded-4 shadow-sm border border-2 border-warning" width="100" height="100" style="object-fit: cover;">
+                {% else %}
+                    <div class="brand-icon rounded-4 fs-1" style="width: 100px; height: 100px;">
+                        <i class="bi bi-speedometer2"></i>
+                    </div>
+                {% endif %}
+                <div>
+                    <span class="badge bg-warning text-dark px-3 py-1 rounded-pill mb-2 fw-semibold"><i class="bi bi-shield-check me-1"></i> Official Group</span>
+                    <h1 class="display-6 fw-bold brand-font mb-2">{{ group.name }}</h1>
+                    <p class="text-muted mb-2 fs-6">{{ group.description }}</p>
+                    <div class="d-flex flex-wrap align-items-center gap-3 text-muted small">
+                        <span><i class="bi bi-person-fill text-primary"></i> Created by <strong>{{ group.created_by.first_name|default:group.created_by.username }}</strong></span>
+                        <span><i class="bi bi-people-fill text-success"></i> <strong>{{ total_members }}</strong> Members</span>
+                        <span><i class="bi bi-calendar-check text-danger"></i> Created {{ group.created_at|date:"M d, Y" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Join / Leave Action -->
+            <div class="col-md-4 text-md-end">
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'group_join_leave' group.id %}">
+                        {% csrf_token %}
+                        {% if is_member %}
+                            <button type="submit" class="btn btn-outline-danger btn-lg w-100 py-3 rounded-3">
+                                <i class="bi bi-person-x me-1"></i> Leave This Group
+                            </button>
+                        {% else %}
+                            <button type="submit" class="btn btn-biker-primary btn-lg w-100 py-3 rounded-3 shadow">
+                                <i class="bi bi-person-plus-fill me-1"></i> Join Group
+                            </button>
+                        {% endif %}
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-biker-primary btn-lg w-100 py-3 rounded-3 shadow">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Log in to Join Group
+                    </a>
+                {% endif %}
+
+                {% if is_member %}
+                    <div class="mt-3">
+                        <a href="{% url 'ride_create' %}?group={{ group.id }}" class="btn btn-warning w-100 fw-bold py-2 text-dark border">
+                            <i class="bi bi-plus-circle me-1"></i> Schedule a Group Ride
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid: Upcoming Rides + Group Members -->
+    <div class="row g-4">
+        <!-- Left Column: Upcoming & Past Rides -->
+        <div class="col-lg-8">
+            <div class="card-custom p-4 mb-4 bg-white">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h4 brand-font mb-0"><i class="bi bi-calendar-event me-2 text-danger"></i> Group Rides</h3>
+                    {% if is_member %}
+                        <a href="{% url 'ride_create' %}?group={{ group.id }}" class="btn btn-biker-primary btn-sm">
+                            <i class="bi bi-plus me-1"></i> New Ride
+                        </a>
+                    {% endif %}
+                </div>
+
+                {% if upcoming_rides %}
+                    <h6 class="text-muted fw-bold text-uppercase small mb-3">Upcoming Rides</h6>
+                    <div class="row g-3 mb-4">
+                        {% for ride in upcoming_rides %}
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 border bg-light d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="badge badge-status-upcoming">Upcoming</span>
+                                            <small class="text-muted"><i class="bi bi-calendar-check me-1"></i> {{ ride.start_datetime|date:"D, d M Y, h:i A" }}</small>
+                                        </div>
+                                        <h5 class="fw-bold mb-1">
+                                            <a href="{% url 'ride_detail' ride.id %}" class="text-decoration-none text-dark">
+                                                {{ ride.title }}
+                                            </a>
+                                        </h5>
+                                        <small class="text-muted">
+                                            <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ ride.start_location }} to {{ ride.end_location }} &bull;
+                                            <i class="bi bi-people me-1"></i> {{ ride.going_count }} Going
+                                        </small>
+                                    </div>
+                                    <a href="{% url 'ride_detail' ride.id %}" class="btn btn-biker-primary btn-sm px-4 text-nowrap">View & RSVP</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="alert alert-light border rounded-3 text-center py-4 mb-4">
+                        <i class="bi bi-calendar-x fs-2 text-muted mb-2 d-block"></i>
+                        <p class="mb-2 fw-semibold">No upcoming rides scheduled for this group.</p>
+                        {% if is_member %}
+                            <a href="{% url 'ride_create' %}?group={{ group.id }}" class="btn btn-biker-primary btn-sm">Plan the First Ride</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if past_rides %}
+                    <h6 class="text-muted fw-bold text-uppercase small mb-3">Recent Past Rides</h6>
+                    <div class="list-group list-group-flush">
+                        {% for ride in past_rides %}
+                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{% url 'ride_detail' ride.id %}" class="text-decoration-none fw-semibold text-dark">{{ ride.title }}</a>
+                                    <small class="text-muted ms-2">({{ ride.start_datetime|date:"d M Y" }})</small>
+                                </div>
+                                <span class="badge {% if ride.status == 'completed' %}bg-success{% else %}bg-secondary{% endif %}">
+                                    {{ ride.get_status_display }}
+                                </span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Column: Members List -->
+        <div class="col-lg-4">
+            <div class="card-custom p-4 bg-white">
+                <h4 class="h5 brand-font mb-3"><i class="bi bi-people-fill me-2 text-warning"></i> Group Members ({{ total_members }})</h4>
+                <div class="list-group list-group-flush">
+                    {% for membership in memberships %}
+                        <div class="list-group-item px-0 py-2 d-flex align-items-center justify-content-between">
+                            <div class="d-flex align-items-center gap-2">
+                                {% if membership.user.profile.profile_pic %}
+                                    <img src="{{ membership.user.profile.profile_pic.url }}" alt="{{ membership.user.username }}" class="rounded-circle" width="36" height="36" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="avatar-circle" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                        {{ membership.user.first_name|default:membership.user.username|slice:":1"|upper }}
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'rider_profile' membership.user.username %}" class="text-decoration-none fw-semibold text-dark small">
+                                        {{ membership.user.first_name|default:membership.user.username }}
+                                    </a>
+                                    <div class="small text-muted" style="font-size: 0.75rem;">
+                                        {{ membership.user.profile.bike_model|default:membership.user.profile.city|default:"Rider" }}
+                                    </div>
+                                </div>
+                            </div>
+                            {% if membership.role == 'admin' %}
+                                <span class="badge bg-warning text-dark"><i class="bi bi-shield-lock-fill me-1"></i> Admin</span>
+                            {% else %}
+                                <span class="badge bg-light text-secondary border">Member</span>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Rider Profile — Biker Group Ride Planner{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card-custom p-4 p-md-5 border-0 shadow-sm bg-white">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <a href="{% url 'profile_detail' %}" class="btn btn-light border"><i class="bi bi-arrow-left"></i></a>
+                    <div>
+                        <h2 class="fw-bold brand-font mb-0">Edit Your Profile</h2>
+                        <p class="text-muted mb-0">Update your rider information and motorcycle details.</p>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">Personal Details</h5>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ user_form.first_name.id_for_label }}" class="form-label fw-semibold">First Name</label>
+                            {{ user_form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ user_form.last_name.id_for_label }}" class="form-label fw-semibold">Last Name</label>
+                            {{ user_form.last_name }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ user_form.email.id_for_label }}" class="form-label fw-semibold">Email Address</label>
+                        {{ user_form.email }}
+                    </div>
+
+                    <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">Biker Profile</h5>
+
+                    <div class="mb-3">
+                        <label for="{{ profile_form.bike_model.id_for_label }}" class="form-label fw-semibold">Motorcycle Model</label>
+                        {{ profile_form.bike_model }}
+                        <div class="form-text">e.g., Royal Enfield Classic 350, KTM Duke 390, TVS Apache</div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="{{ profile_form.city.id_for_label }}" class="form-label fw-semibold">Home City</label>
+                            {{ profile_form.city }}
+                            <div class="form-text">e.g., Pune, Mumbai, Nashik</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ profile_form.phone_number.id_for_label }}" class="form-label fw-semibold">Mobile Number</label>
+                            {{ profile_form.phone_number }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ profile_form.profile_pic.id_for_label }}" class="form-label fw-semibold">Profile Picture</label>
+                        {{ profile_form.profile_pic }}
+                        {% if profile.profile_pic %}
+                            <div class="mt-2">
+                                <small class="text-muted">Current picture:</small><br>
+                                <img src="{{ profile.profile_pic.url }}" alt="Current Profile Pic" class="rounded-circle mt-1" width="60" height="60" style="object-fit: cover;">
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex gap-3 pt-2">
+                        <button type="submit" class="btn btn-biker-primary px-4 py-2">
+                            <i class="bi bi-check-circle me-1"></i> Save Changes
+                        </button>
+                        <a href="{% url 'profile_detail' %}" class="btn btn-light border px-4 py-2">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

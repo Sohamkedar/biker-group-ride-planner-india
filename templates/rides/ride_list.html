@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Motorcycle Rides — Biker Planner India{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header & Search -->
+    <div class="card-custom p-4 p-md-5 mb-4 border-0 bg-white shadow-sm">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-7">
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 px-3 py-1 rounded-pill mb-2 fw-semibold">Public & Group Rides</span>
+                <h1 class="h2 brand-font mb-2">Explore Biker Rides 🏍️</h1>
+                <p class="text-muted mb-0">Discover upcoming rides from Pune, Mumbai, Nashik & beyond. Check start locations, routes, and RSVP in one click.</p>
+            </div>
+            <div class="col-md-5 text-md-end">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'ride_create' %}" class="btn btn-biker-primary btn-lg">
+                        <i class="bi bi-plus-circle me-1"></i> Plan a Public Ride
+                    </a>
+                {% else %}
+                    <a href="{% url 'signup' %}" class="btn btn-biker-primary btn-lg">
+                        <i class="bi bi-person-plus me-1"></i> Join to Plan Rides
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Filter Pills & Search -->
+        <div class="mt-4 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="nav nav-pills gap-2">
+                <a href="?status=upcoming{% if search_query %}&q={{ search_query }}{% endif %}" class="nav-link rounded-pill {% if current_status == 'upcoming' %}btn-biker-primary text-white active{% else %}bg-light text-dark border{% endif %}">
+                    <i class="bi bi-clock me-1"></i> Upcoming Rides
+                </a>
+                <a href="?status=completed{% if search_query %}&q={{ search_query }}{% endif %}" class="nav-link rounded-pill {% if current_status == 'completed' %}btn-biker-primary text-white active{% else %}bg-light text-dark border{% endif %}">
+                    <i class="bi bi-check-all me-1"></i> Completed Rides
+                </a>
+                <a href="?status=cancelled{% if search_query %}&q={{ search_query }}{% endif %}" class="nav-link rounded-pill {% if current_status == 'cancelled' %}btn-biker-primary text-white active{% else %}bg-light text-dark border{% endif %}">
+                    <i class="bi bi-x-circle me-1"></i> Cancelled Rides
+                </a>
+            </div>
+
+            <form method="get" action="{% url 'ride_list' %}" class="d-flex gap-2">
+                <input type="hidden" name="status" value="{{ current_status }}">
+                <input type="text" name="q" class="form-control form-control-sm" placeholder="Search route or city..." value="{{ search_query }}" style="width: 220px;">
+                <button type="submit" class="btn btn-biker-outline btn-sm"><i class="bi bi-search"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rides Grid -->
+    {% if rides %}
+        <div class="row g-4">
+            {% for ride in rides %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card-custom h-100 p-4 d-flex flex-column justify-content-between bg-white">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge {% if ride.status == 'upcoming' %}badge-status-upcoming{% elif ride.status == 'completed' %}badge-status-completed{% else %}badge-status-cancelled{% endif %}">
+                                    {{ ride.get_status_display }}
+                                </span>
+                                <small class="text-muted fw-semibold"><i class="bi bi-people me-1"></i> {{ ride.going_count }}{% if ride.max_riders > 0 %}/{{ ride.max_riders }}{% endif %} Riders</small>
+                            </div>
+                            
+                            <h5 class="fw-bold mb-2">
+                                <a href="{% url 'ride_detail' ride.id %}" class="text-decoration-none text-dark">
+                                    {{ ride.title }}
+                                </a>
+                            </h5>
+                            
+                            <p class="small text-muted mb-2">
+                                {% if ride.group %}
+                                    <i class="bi bi-shield-check text-success me-1"></i> Hosted by <strong class="text-dark">{{ ride.group.name }}</strong>
+                                {% else %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20"><i class="bi bi-globe me-1"></i> Public Ride</span>
+                                {% endif %}
+                            </p>
+
+                            <div class="bg-light p-3 rounded-3 mb-3 border">
+                                <div class="small text-dark mb-1">
+                                    <i class="bi bi-geo-alt-fill text-danger me-2"></i> <strong>Start:</strong> {{ ride.start_location }}
+                                </div>
+                                <div class="small text-dark mb-1">
+                                    <i class="bi bi-flag-fill text-success me-2"></i> <strong>Destination:</strong> {{ ride.end_location }}
+                                </div>
+                                <div class="small text-muted mt-2 pt-2 border-top">
+                                    <i class="bi bi-calendar-check text-success me-2"></i> <strong>Date:</strong> {{ ride.start_datetime|date:"D, d M Y, h:i A" }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center pt-2">
+                            <span class="small text-muted"><i class="bi bi-pin-map me-1"></i> {{ ride.meeting_point|truncatechars:26 }}</span>
+                            <a href="{% url 'ride_detail' ride.id %}" class="btn btn-biker-primary btn-sm px-3">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card-custom p-5 text-center bg-white">
+            <i class="bi bi-calendar-x display-3 text-muted mb-3"></i>
+            <h4 class="fw-bold">No {{ current_status|capfirst }} Rides Found</h4>
+            <p class="text-muted">There are no {{ current_status }} rides listed right now. Why not schedule one yourself?</p>
+            {% if user.is_authenticated %}
+                <a href="{% url 'ride_create' %}" class="btn btn-biker-primary">Plan a Public Ride</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
