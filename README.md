@@ -23,6 +23,17 @@ python manage.py runserver
 
 Open `http://127.0.0.1:8000/`.
 
+## Run Directly on GitHub (Codespaces)
+
+1. Open this repository on GitHub and click **`<> Code` → Codespaces → Create codespace on main**.
+2. The included `.devcontainer/devcontainer.json` automatically installs dependencies, runs migrations, seeds sample data, and starts the Django server on port `8000`.
+3. When the preview opens (or click the globe icon next to port `8000` in the **Ports** tab), you can browse and log in immediately (CSRF is pre-configured for `*.app.github.dev`).
+
+Seeded demo accounts from `seed_data`:
+- **Admin**: `admin` / `admin123`
+- **Staff**: `staff` / `staff123`
+- **Riders**: `rahul_biker`, `priya_rider`, `vikram_royalenfield` / `biker123`
+
 ## Deploy Live on Render (Free Tier)
 
 This repo includes `render.yaml` and `build.sh` for one-click deployment on [Render](https://render.com/):

@@ -41,6 +41,18 @@ if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
 
+# GitHub Codespaces CSRF support
+CODESPACE_NAME = os.environ.get('CODESPACE_NAME')
+GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN = os.environ.get(
+    'GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN', 'app.github.dev'
+)
+if CODESPACE_NAME:
+    CSRF_TRUSTED_ORIGINS.append(
+        f'https://{CODESPACE_NAME}-8000.{GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}'
+    )
+if DEBUG:
+    CSRF_TRUSTED_ORIGINS.append('https://*.app.github.dev')
+
 
 # Application definition
 
